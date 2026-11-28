@@ -87,8 +87,8 @@ flowchart TD
 ```mermaid
 flowchart LR
     subgraph Client ["لایه رابط کاربری (Frontend)"]
-        UI["قالب‌های Jinja2 + TailwindCSS + کامپوننت‌های تعاملی"]
-        APIClient["ماژول تبادل داده جاوااسکریپت (Fetch Client)"]
+        UI["اپلیکیشن React + TypeScript + Vite + TailwindCSS"]
+        APIClient["لایه متمرکز ارتباط با API (src/services/api.ts + JWT Bearer)"]
         UI --> APIClient
     end
 

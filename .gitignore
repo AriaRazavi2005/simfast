@@ -1,0 +1,25 @@
+# Python / FastAPI (بک‌اند)
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.db
+*.sqlite3
+
+# Node / React / Vite (فرانت‌اند)
+node_modules/
+dist/
+.vite/
+
+# Environment & Secrets (کلیدها و رمزها)
+.env
+.env.local
+
+# IDE & OS & Local Tools
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+.graphifyignore
+graphify-out/
+prototype/
