@@ -1,5 +1,6 @@
 from collections.abc import AsyncGenerator
 
+from fastapi import Request
 from sqlalchemy import event
 from sqlalchemy.ext.asyncio import (
     AsyncEngine,
@@ -42,9 +43,10 @@ engine = create_engine_for_url(get_settings().DATABASE_URL)
 AsyncSessionLocal = create_session_factory(engine)
 
 
-async def get_db() -> AsyncGenerator[AsyncSession, None]:
+async def get_db(request: Request) -> AsyncGenerator[AsyncSession, None]:
     """FastAPI dependency yielding an async database session."""
-    async with AsyncSessionLocal() as session:
+    session_factory = getattr(request.app.state, "session_factory", AsyncSessionLocal)
+    async with session_factory() as session:
         yield session
 
 

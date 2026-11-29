@@ -14,6 +14,7 @@ class Settings(BaseSettings):
     ENVIRONMENT: str = "development"
     DATABASE_URL: str = "sqlite+aiosqlite:///./simfast.db"
     SECRET_KEY: str = "dev-insecure-secret-key-change-in-production"
+    SEED_ON_STARTUP: bool = True
     CORS_ORIGINS: Annotated[list[str], NoDecode] = [
         "http://localhost:5173",
         "http://127.0.0.1:5173",
