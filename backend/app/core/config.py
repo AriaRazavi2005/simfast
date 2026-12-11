@@ -14,6 +14,13 @@ class Settings(BaseSettings):
     ENVIRONMENT: str = "development"
     DATABASE_URL: str = "sqlite+aiosqlite:///./simfast.db"
     SECRET_KEY: str = "dev-insecure-secret-key-change-in-production"
+    JWT_ALGORITHM: str = "HS256"
+    ACCESS_TOKEN_EXPIRE_MINUTES: int = 1440
+    PAYMENT_WEBHOOK_SECRET: str = "dev-payment-webhook-secret-change-in-production"
+    PAYMENT_SANDBOX_AUTO_SETTLE: bool = False
+    SMS_PROVIDER: str = "mock"
+    FIVESIM_API_KEY: str = ""
+    ORDER_TTL_MINUTES: int = 15
     SEED_ON_STARTUP: bool = True
     CORS_ORIGINS: Annotated[list[str], NoDecode] = [
         "http://localhost:5173",
