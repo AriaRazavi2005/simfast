@@ -25,6 +25,7 @@ import {
   getStoredTheme,
   login,
   loginDemoUser,
+  logout,
   storeCurrency,
   storeFavorites,
   storeLang,
@@ -433,7 +434,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }, [lang, pushToast]);
 
   const signOut = useCallback(() => {
-    clearStoredSession();
+    void logout(token ?? undefined);
     setUser(null);
     setToken(null);
     setWallet(EMPTY_WALLET);
@@ -441,7 +442,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setTransactions([]);
     setActiveOrderId(null);
     pushToast(tr(lang, 'از حساب کاربری خارج شدید', 'Signed out'), 'info');
-  }, [lang, pushToast]);
+  }, [token, lang, pushToast]);
 
   const openTopUpModal = useCallback((suggestedAmount?: number) => {
     setTopUpInitialAmount(suggestedAmount ?? null);
@@ -463,6 +464,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
         const res = await topUpWallet({ amount, method, description }, token);
         setWallet(res.wallet);
         setTransactions((prev) => [res.transaction, ...prev]);
+        void refreshHistory();
         pushToast(tr(lang, 'کیف پول با موفقیت شارژ شد', 'Wallet topped up'), 'success');
         return true;
       } catch (err) {
@@ -473,7 +475,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
         return false;
       }
     },
-    [user, token, openAuthModal, pushToast, lang],
+    [user, token, openAuthModal, pushToast, lang, refreshHistory],
   );
 
   const buyOffer = useCallback(
@@ -517,6 +519,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
           'info',
         );
         void reloadCatalog();
+        void refreshHistory();
       } catch (err) {
         const msg =
           err instanceof Error ? err.message : tr(lang, 'خطا در خرید شماره', 'Purchase failed');
@@ -531,7 +534,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
         setIsBuyingId(null);
       }
     },
-    [user, token, wallet.available_balance, lang, openTopUpModal, pushToast, reloadCatalog],
+    [user, token, wallet.available_balance, lang, openTopUpModal, pushToast, reloadCatalog, refreshHistory],
   );
 
   const simulateReceiveNow = useCallback(

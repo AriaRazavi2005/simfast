@@ -2,7 +2,8 @@ import { Globe, LogOut, Moon, Plus, Sun, Wallet as WalletIcon } from 'lucide-rea
 import { useApp } from '../context/AppContext';
 import { MAIN_TAB_LABELS, tr } from '../i18n/translations';
 import type { MainTab } from '../types/simfast';
-import { formatNumber, formatPriceCompact, formatToman } from '../utils/format';
+import { formatNumber } from '../utils/format';
+import { PriceDisplay } from './PriceDisplay';
 
 const SUB_NAV_TABS: MainTab[] = ['workspace', 'prices', 'ledger'];
 
@@ -71,36 +72,30 @@ export function TopHeader() {
                   aria-label={tr(lang, 'وضعیت موجودی کیف پول', 'Wallet balance status')}
                 >
                   <WalletIcon className="w-3.5 h-3.5 text-[#93C5FD]" aria-hidden="true" />
-                  <div className="flex items-center gap-1">
+                  <div className="flex items-center gap-1.5">
                     <span className="text-[#CBD5E1]">{tr(lang, 'آزاد:', 'Available:')}</span>
-                    <strong
-                      id="five-available-balance"
-                      className="mono-ltr text-emerald-400 font-bold tabular-nums"
-                    >
-                      {currency === 'usd'
-                        ? formatPriceCompact(wallet.available_balance, 'usd', lang)
-                        : formatToman(wallet.available_balance)}
+                    <strong id="five-available-balance" className="text-emerald-400 font-bold">
+                      <PriceDisplay
+                        amount={wallet.available_balance}
+                        currency={currency}
+                        lang={lang}
+                        unitClassName="text-[#CBD5E1]"
+                      />
                     </strong>
-                    {currency === 'toman' && (
-                      <span className="text-[#CBD5E1]">{tr(lang, 'ت', 'IRT')}</span>
-                    )}
                   </div>
                   <span className="text-[#64748B]" aria-hidden="true">
                     |
                   </span>
-                  <div className="flex items-center gap-1">
+                  <div className="flex items-center gap-1.5">
                     <span className="text-[#CBD5E1]">{tr(lang, 'بلوکه:', 'Locked:')}</span>
-                    <strong
-                      id="five-locked-balance"
-                      className="mono-ltr text-amber-400 font-bold tabular-nums"
-                    >
-                      {currency === 'usd'
-                        ? formatPriceCompact(wallet.locked_balance, 'usd', lang)
-                        : formatToman(wallet.locked_balance)}
+                    <strong id="five-locked-balance" className="text-amber-400 font-bold">
+                      <PriceDisplay
+                        amount={wallet.locked_balance}
+                        currency={currency}
+                        lang={lang}
+                        unitClassName="text-[#CBD5E1]"
+                      />
                     </strong>
-                    {currency === 'toman' && (
-                      <span className="text-[#CBD5E1]">{tr(lang, 'ت', 'IRT')}</span>
-                    )}
                   </div>
                 </div>
 
@@ -112,10 +107,13 @@ export function TopHeader() {
                   aria-label={tr(lang, 'موجودی کیف پول و شارژ', 'Wallet balance and top up')}
                 >
                   <WalletIcon className="w-3 h-3 text-[#93C5FD]" aria-hidden="true" />
-                  <strong className="mono-ltr text-emerald-400 font-bold tabular-nums">
-                    {currency === 'usd'
-                      ? formatPriceCompact(wallet.available_balance, 'usd', lang)
-                      : formatToman(wallet.available_balance)}
+                  <strong className="text-emerald-400 font-bold">
+                    <PriceDisplay
+                      amount={wallet.available_balance}
+                      currency={currency}
+                      lang={lang}
+                      unitClassName="text-[#CBD5E1]"
+                    />
                   </strong>
                   <span className="w-3.5 h-3.5 rounded bg-[#1567C7] text-white flex items-center justify-center">
                     <Plus className="w-2.5 h-2.5" aria-hidden="true" />

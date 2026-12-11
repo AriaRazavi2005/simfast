@@ -276,8 +276,13 @@ function buildSeedOffers(stockOverrides: Record<string, number> = {}): OperatorO
   return offers;
 }
 
-function buildCatalogSnapshot(offers: OperatorOffer[]): CatalogSnapshot {
-  const services: ServiceItem[] = SERVICE_DEFS.map((svc) => {
+function buildCatalogSnapshot(offers: OperatorOffer[], onlyPresent = false): CatalogSnapshot {
+  const presentServices = new Set(offers.map((o) => o.service_code));
+  const presentCountries = new Set(offers.map((o) => o.country_code));
+
+  const services: ServiceItem[] = SERVICE_DEFS.filter(
+    (svc) => !onlyPresent || presentServices.has(svc.code),
+  ).map((svc) => {
     const svcOffers = offers.filter((o) => o.service_code === svc.code);
     const inStockOffers = svcOffers.filter((o) => o.stock > 0);
     const minPrice =
@@ -298,7 +303,9 @@ function buildCatalogSnapshot(offers: OperatorOffer[]): CatalogSnapshot {
     };
   });
 
-  const countries: CountryItem[] = COUNTRY_DEFS.map((cty) => {
+  const countries: CountryItem[] = COUNTRY_DEFS.filter(
+    (cty) => !onlyPresent || presentCountries.has(cty.code),
+  ).map((cty) => {
     const ctyOffers = offers.filter((o) => o.country_code === cty.code);
     const inStockOffers = ctyOffers.filter((o) => o.stock > 0);
     const minPrice =
@@ -615,6 +622,29 @@ async function apiRequest<T>(path: string, options: RequestInit = {}, token?: st
   return (await res.json()) as T;
 }
 
+const COUNTRY_ALIASES: Record<string, CountryCode> = {
+  'ایالات متحده': 'us',
+  'آمریکا': 'us',
+  'united states': 'us',
+  usa: 'us',
+  us: 'us',
+  'بریتانیا': 'gb',
+  'انگلیس': 'gb',
+  'united kingdom': 'gb',
+  england: 'gb',
+  uk: 'gb',
+  gb: 'gb',
+  'آلمان': 'de',
+  germany: 'de',
+  de: 'de',
+  'هلند': 'nl',
+  netherlands: 'nl',
+  nl: 'nl',
+  'اندونزی': 'id',
+  indonesia: 'id',
+  id: 'id',
+};
+
 function mapApiOrderToUi(raw: {
   id: number;
   service_name: string;
@@ -626,20 +656,27 @@ function mapApiOrderToUi(raw: {
   expires_at: string;
   created_at: string;
 }): OrderItem {
+  const svcLower = raw.service_name.toLowerCase();
   const svc =
     SERVICE_DEFS.find(
       (s) =>
-        s.name_en.toLowerCase() === raw.service_name.toLowerCase() ||
-        s.name_fa === raw.service_name ||
-        s.code === raw.service_name.toLowerCase(),
+        svcLower === s.code ||
+        svcLower.includes(s.code) ||
+        svcLower.includes(s.name_en.toLowerCase()) ||
+        raw.service_name.includes(s.name_fa),
     ) ?? SERVICE_DEFS[0];
+
+  const ctyLower = raw.country_name.trim().toLowerCase();
+  const aliasedCode = COUNTRY_ALIASES[ctyLower] ?? COUNTRY_ALIASES[raw.country_name.trim()];
   const cty =
+    (aliasedCode ? COUNTRY_DEFS.find((c) => c.code === aliasedCode) : undefined) ??
     COUNTRY_DEFS.find(
       (c) =>
-        c.name_en.toLowerCase() === raw.country_name.toLowerCase() ||
-        c.name_fa === raw.country_name ||
-        c.code === raw.country_name.toLowerCase(),
-    ) ?? COUNTRY_DEFS[0];
+        ctyLower === c.code ||
+        ctyLower.includes(c.name_en.toLowerCase()) ||
+        raw.country_name.includes(c.name_fa),
+    ) ??
+    COUNTRY_DEFS[0];
 
   const messages: SmsMessage[] = raw.otp_code
     ? [buildSmsMessage(svc.code, raw.otp_code, raw.created_at)]
@@ -757,11 +794,40 @@ export async function login(payload: {
 }
 
 export async function loginDemoUser(): Promise<AuthResponse> {
+  if (!USE_MOCK_API) {
+    try {
+      return await login({
+        phone_number: DEMO_PHONE,
+        password: DEMO_PASSWORD,
+        mode: 'login',
+      });
+    } catch (err) {
+      if (err instanceof ApiError && err.status === 401) {
+        return login({
+          phone_number: DEMO_PHONE,
+          password: DEMO_PASSWORD,
+          mode: 'register',
+        });
+      }
+      throw err;
+    }
+  }
   return login({
     phone_number: DEMO_PHONE,
     password: DEMO_PASSWORD,
     mode: 'login',
   });
+}
+
+export async function logout(token?: string): Promise<void> {
+  if (!USE_MOCK_API && token) {
+    try {
+      await apiRequest<{ message: string }>('/api/auth/logout', { method: 'POST' }, token);
+    } catch {
+      // Ignore already-expired or network errors on logout.
+    }
+  }
+  clearStoredSession();
 }
 
 export async function fetchMe(token: string): Promise<{ user: User; wallet: WalletState }> {
@@ -793,17 +859,22 @@ export async function fetchMe(token: string): Promise<{ user: User; wallet: Wall
 export async function getCatalog(): Promise<CatalogSnapshot> {
   if (!USE_MOCK_API) {
     const items = await apiRequest<CatalogItemApi[]>('/api/catalog', { method: 'GET' });
-    const offers: OperatorOffer[] = items.map((item) => ({
-      id: `${item.service_code}-${item.country_code}-${item.operator_name}`,
-      catalog_id: item.id,
-      service_code: item.service_code,
-      country_code: item.country_code,
-      operator_name: item.operator_name,
-      price: item.price_toman,
-      stock: item.stock_count,
-      delivery_rate: item.success_rate,
-    }));
-    return buildCatalogSnapshot(offers);
+    const offers: OperatorOffer[] = items.map((item) => {
+      const svcCode = item.service_code.toLowerCase() as ServiceCode;
+      const ctyCode = item.country_code.toLowerCase() as CountryCode;
+      return {
+        id: `${svcCode}-${ctyCode}-${item.operator_name}`,
+        catalog_id: item.id,
+        service_code: svcCode,
+        country_code: ctyCode,
+        operator_name: item.operator_name,
+        price: item.price_toman,
+        stock: item.stock_count,
+        delivery_rate: item.success_rate,
+        badge: item.success_rate >= 95 ? 'BEST_RATE' : item.price_toman <= 40000 ? 'LOW_PRICE' : undefined,
+      };
+    });
+    return buildCatalogSnapshot(offers, true);
   }
 
   const db = readDb();
@@ -1152,10 +1223,17 @@ export async function cancelOrder(
     if (!token) throw new ApiError(401, 'نشست کاربری نامعتبر است.', 'UNAUTHORIZED');
     const res = await apiRequest<{
       id: number;
+      service_name: string;
+      country_name: string;
+      virtual_number: string;
+      otp_code: string | null;
+      price_toman: number;
       status: OrderStatus;
+      expires_at: string;
+      created_at: string;
     }>(`/api/orders/${orderId}/cancel`, { method: 'POST' }, token);
     const hist = await getMyHistory(token);
-    const updatedOrder = hist.orders.find((o) => o.id === res.id) ?? hist.orders[0];
+    const updatedOrder = hist.orders.find((o) => o.id === res.id) ?? mapApiOrderToUi(res);
     const tx: TransactionItem =
       hist.transactions.find((t) => t.order_id === orderId && t.type === 'REFUND') ??
       ({
