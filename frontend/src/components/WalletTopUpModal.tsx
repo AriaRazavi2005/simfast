@@ -3,7 +3,8 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useApp } from '../context/AppContext';
 import { tr } from '../i18n/translations';
 import type { PaymentMethod } from '../types/simfast';
-import { formatPriceFull, formatToman, toLatinDigits } from '../utils/format';
+import { formatToman, toLatinDigits, toPersianDigits } from '../utils/format';
+import { PriceDisplay } from './PriceDisplay';
 
 const AMOUNT_PRESETS = [50000, 100000, 250000, 500000, 1000000];
 
@@ -116,16 +117,16 @@ export function WalletTopUpModal() {
             <div className="text-[11px] text-[#64748B] dark:text-[#94A3B8]">
               {tr(lang, 'موجودی قابل برداشت', 'Available Balance')}
             </div>
-            <div className="mono-ltr font-bold text-sm text-[#047857] dark:text-[#4ADE80] mt-0.5 tabular-nums">
-              {formatPriceFull(wallet.available_balance, currency, lang)}
+            <div className="font-bold text-sm text-[#047857] dark:text-[#4ADE80] mt-0.5">
+              <PriceDisplay amount={wallet.available_balance} currency={currency} lang={lang} />
             </div>
           </div>
           <div className="rounded-xl bg-[#F8FAFC] dark:bg-[#253447] border border-[#E2E8F0] dark:border-[#314358] p-3">
             <div className="text-[11px] text-[#64748B] dark:text-[#94A3B8]">
               {tr(lang, 'موجودی بلوکه شده', 'Locked Balance')}
             </div>
-            <div className="mono-ltr font-bold text-sm text-[#B45309] dark:text-[#FBBF24] mt-0.5 tabular-nums">
-              {formatPriceFull(wallet.locked_balance, currency, lang)}
+            <div className="font-bold text-sm text-[#B45309] dark:text-[#FBBF24] mt-0.5">
+              <PriceDisplay amount={wallet.locked_balance} currency={currency} lang={lang} />
             </div>
           </div>
         </div>
@@ -187,13 +188,13 @@ export function WalletTopUpModal() {
                 key={preset}
                 type="button"
                 onClick={() => setAmountInput(String(preset))}
-                className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold mono-ltr border transition-colors ${
+                className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold num-fa border transition-colors ${
                   parsedAmount === preset
                     ? 'border-[#1567C7] bg-[#EBF4FF] dark:bg-[#19283D] text-[#1567C7] dark:text-[#60A5FA]'
                     : 'border-[#E2E8F0] dark:border-[#314358] text-[#475569] dark:text-[#CBD5E1]'
                 }`}
               >
-                {formatToman(preset)}
+                {lang === 'fa' ? toPersianDigits(formatToman(preset)) : formatToman(preset)}
               </button>
             ))}
           </div>
@@ -221,13 +222,14 @@ export function WalletTopUpModal() {
           disabled={isSubmitting}
           className="w-full py-2.5 rounded-xl bg-[#1567C7] hover:bg-[#1257AA] disabled:opacity-60 text-white text-xs font-bold tactile-btn"
         >
-          {isSubmitting
-            ? tr(lang, 'در حال پردازش...', 'Processing...')
-            : tr(
-                lang,
-                `پرداخت و شارژ ${formatToman(parsedAmount)} تومان`,
-                `Deposit ${formatToman(parsedAmount)} IRT`,
-              )}
+          {isSubmitting ? (
+            tr(lang, 'در حال پردازش...', 'Processing...')
+          ) : (
+            <span className="inline-flex items-baseline justify-center gap-1.5">
+              <span>{tr(lang, 'پرداخت و شارژ', 'Deposit')}</span>
+              <PriceDisplay amount={parsedAmount} currency="toman" lang={lang} unitClassName="opacity-85" />
+            </span>
+          )}
         </button>
       </form>
     </dialog>

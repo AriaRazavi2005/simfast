@@ -14,10 +14,9 @@ import { TX_TYPE_LABELS, tr } from '../i18n/translations';
 import type { TransactionItem, TransactionType } from '../types/simfast';
 import {
   formatDateTime,
-  formatPriceFull,
-  formatTomanSigned,
   normalizePersian,
 } from '../utils/format';
+import { PriceDisplay } from './PriceDisplay';
 
 type TxFilter = 'ALL' | TransactionType;
 
@@ -136,8 +135,8 @@ export function LedgerPanel() {
             <div className="text-[11px] text-[#64748B] dark:text-[#94A3B8]">
               {tr(lang, 'جیب قابل برداشت (Available)', 'Available Balance')}
             </div>
-            <div className="mono-ltr font-extrabold text-base text-[#047857] dark:text-[#4ADE80] mt-1 tabular-nums">
-              {formatPriceFull(wallet.available_balance, currency, lang)}
+            <div className="font-extrabold text-base text-[#047857] dark:text-[#4ADE80] mt-1">
+              <PriceDisplay amount={wallet.available_balance} currency={currency} lang={lang} />
             </div>
           </div>
           <button
@@ -155,8 +154,8 @@ export function LedgerPanel() {
             <div className="text-[11px] text-[#64748B] dark:text-[#94A3B8]">
               {tr(lang, 'جیب بلوکه موقت (Locked)', 'Locked Balance')}
             </div>
-            <div className="mono-ltr font-extrabold text-base text-[#B45309] dark:text-[#FBBF24] mt-1 tabular-nums">
-              {formatPriceFull(wallet.locked_balance, currency, lang)}
+            <div className="font-extrabold text-base text-[#B45309] dark:text-[#FBBF24] mt-1">
+              <PriceDisplay amount={wallet.locked_balance} currency={currency} lang={lang} />
             </div>
           </div>
           <Lock className="w-5 h-5 text-[#F59E0B] flex-shrink-0" aria-hidden="true" />
@@ -167,8 +166,10 @@ export function LedgerPanel() {
             <div className="text-[11px] text-[#64748B] dark:text-[#94A3B8]">
               {tr(lang, 'مجموع شارژ / هزینه قطعی', 'Total Deposits / Committed')}
             </div>
-            <div className="mono-ltr text-xs font-bold text-[#1E293B] dark:text-white mt-1 tabular-nums">
-              +{totalDeposits.toLocaleString('en-US')} / -{totalCommitted.toLocaleString('en-US')}
+            <div className="num-fa text-xs font-bold text-[#1E293B] dark:text-white mt-1 flex items-center gap-1.5 flex-wrap">
+              <PriceDisplay amount={totalDeposits} currency={currency} lang={lang} sign="+" className="text-[#047857] dark:text-[#4ADE80]" />
+              <span className="text-[#94A3B8]">/</span>
+              <PriceDisplay amount={totalCommitted} currency={currency} lang={lang} sign="-" />
             </div>
           </div>
           <div className="flex items-center gap-1 text-[#64748B] dark:text-[#94A3B8]">
@@ -272,14 +273,13 @@ export function LedgerPanel() {
                       </span>
                     </td>
                     <td
-                      className={`px-3 py-2.5 mono-ltr font-bold tabular-nums ${
+                      className={`px-3 py-2.5 font-bold ${
                         sign === '+'
                           ? 'text-[#047857] dark:text-[#4ADE80]'
                           : 'text-[#1E293B] dark:text-white'
                       }`}
                     >
-                      {formatTomanSigned(tx.amount, sign)}{' '}
-                      <span className="text-[10px] font-normal text-[#64748B]">IRT</span>
+                      <PriceDisplay amount={tx.amount} currency={currency} lang={lang} sign={sign} />
                     </td>
                     <td className="px-3 py-2.5 mono-ltr text-[11px] text-[#475569] dark:text-[#CBD5E1]">
                       {tx.order_id ? `ORD-${tx.order_id}` : tx.reference_id ?? '—'}

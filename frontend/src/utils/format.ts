@@ -8,8 +8,10 @@ export function toLatinDigits(value: string | number): string {
     .replace(/[\u0660-\u0669]/g, (ch) => String(ch.charCodeAt(0) - 0x0660));
 }
 
+const PERSIAN_DIGITS = ['۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹'] as const;
+
 export function toPersianDigits(value: string | number): string {
-  return toLatinDigits(value);
+  return String(value).replace(/\d/g, (d) => PERSIAN_DIGITS[Number(d)] ?? d);
 }
 
 export function formatNumber(val: number, sep: ',' | ' ' = ','): string {

@@ -28,14 +28,14 @@ import type { CountryCode, ServiceCode } from '../types/simfast';
 import {
   formatCountdown,
   formatNumber,
-  formatPriceFull,
   formatTimeFa,
   formatToman,
-  formatTomanSigned,
   normalizePersian,
+  toPersianDigits,
 } from '../utils/format';
 import { CircularFlag } from './CircularFlag';
 import { LedgerPanel } from './LedgerPanel';
+import { PriceDisplay } from './PriceDisplay';
 import { ServiceIcon } from './ServiceIcon';
 
 const PRICES_PAGE_SIZE = 24;
@@ -500,30 +500,30 @@ export function MainWorkspaceCard() {
                 )}
 
                 {activeOrder.status === 'RECEIVED' && (
-                  <div className="bg-[#ECFDF5] dark:bg-[#0D3326] border border-[#A7F3D0] dark:border-[#10B981]/40 text-[#047857] dark:text-[#6EE7B7] rounded-lg px-3.5 py-2.5 text-xs font-semibold">
-                    {tr(lang, 'کد فعال سازی دریافت شد. مبلغ', 'SMS received. Committed')}{' '}
-                    <span className="mono-ltr">
-                      {formatPriceFull(activeOrder.price, currency, lang)}
-                    </span>{' '}
-                    {tr(
-                      lang,
-                      'از موجودی بلوکه شده کسر قطعی (COMMIT) گردید.',
-                      'from your locked balance (COMMIT).',
-                    )}
+                  <div className="bg-[#ECFDF5] dark:bg-[#0D3326] border border-[#A7F3D0] dark:border-[#10B981]/40 text-[#047857] dark:text-[#6EE7B7] rounded-lg px-3.5 py-2.5 text-xs font-semibold flex flex-wrap items-baseline gap-1">
+                    <span>{tr(lang, 'کد فعال سازی دریافت شد. مبلغ', 'SMS received. Committed')}</span>
+                    <PriceDisplay amount={activeOrder.price} currency={currency} lang={lang} className="font-extrabold" />
+                    <span>
+                      {tr(
+                        lang,
+                        'از موجودی بلوکه شده کسر قطعی (COMMIT) گردید.',
+                        'from your locked balance (COMMIT).',
+                      )}
+                    </span>
                   </div>
                 )}
 
                 {(activeOrder.status === 'CANCELED' || activeOrder.status === 'TIMEOUT') && (
-                  <div className="bg-[#FFF1F2] dark:bg-[#3F1D26] border border-[#FECDD3] dark:border-[#9F1239] text-[#BE123C] dark:text-[#FDA4AF] rounded-lg px-3.5 py-2.5 text-xs font-semibold">
-                    {tr(lang, 'سفارش لغو شد و مبلغ', 'Order refunded. Amount')}{' '}
-                    <span className="mono-ltr">
-                      {formatPriceFull(activeOrder.price, currency, lang)}
-                    </span>{' '}
-                    {tr(
-                      lang,
-                      'بلافاصله به موجودی آزاد بازگشت.',
-                      'returned immediately to your available balance.',
-                    )}
+                  <div className="bg-[#FFF1F2] dark:bg-[#3F1D26] border border-[#FECDD3] dark:border-[#9F1239] text-[#BE123C] dark:text-[#FDA4AF] rounded-lg px-3.5 py-2.5 text-xs font-semibold flex flex-wrap items-baseline gap-1">
+                    <span>{tr(lang, 'سفارش لغو شد و مبلغ', 'Order refunded. Amount')}</span>
+                    <PriceDisplay amount={activeOrder.price} currency={currency} lang={lang} className="font-extrabold" />
+                    <span>
+                      {tr(
+                        lang,
+                        'بلافاصله به موجودی آزاد بازگشت.',
+                        'returned immediately to your available balance.',
+                      )}
+                    </span>
                   </div>
                 )}
 
@@ -784,7 +784,7 @@ export function MainWorkspaceCard() {
                 <div className="text-[11px] font-medium text-[#475569] dark:text-[#CBD5E1]">
                   {tr(lang, 'شماره های آماده تحویل', 'Total Numbers Online')}
                 </div>
-                <div className="mono-ltr text-sm font-bold text-[#047857] dark:text-[#4ADE80] mt-0.5 tabular-nums">
+                <div className="num-fa text-sm font-bold text-[#047857] dark:text-[#4ADE80] mt-0.5 tabular-nums">
                   {formatNumber(totalNumbersOnline)}
                 </div>
               </div>
@@ -796,8 +796,8 @@ export function MainWorkspaceCard() {
                 <div className="text-[11px] font-medium text-[#475569] dark:text-[#CBD5E1]">
                   {tr(lang, 'میانگین زمان تحویل', 'Average Delivery Time')}
                 </div>
-                <div className="mono-ltr text-sm font-bold text-[#1E293B] dark:text-white mt-0.5 tabular-nums">
-                  4.2s
+                <div className="num-fa text-sm font-bold text-[#1E293B] dark:text-white mt-0.5 tabular-nums">
+                  {tr(lang, '۴.۲ ثانیه', '4.2s')}
                 </div>
               </div>
               <Activity className="w-4 h-4 text-[#1366C9] dark:text-[#60A5FA]" aria-hidden="true" />
@@ -828,7 +828,7 @@ export function MainWorkspaceCard() {
                   }`}
                 >
                   {tr(lang, 'سفارش های اخیر', 'Recent Orders')} (
-                  <span className="mono-ltr">{formatNumber(orders.length)}</span>)
+                  <span className="num-fa">{formatNumber(orders.length)}</span>)
                 </button>
                 <button
                   type="button"
@@ -843,7 +843,7 @@ export function MainWorkspaceCard() {
                   }`}
                 >
                   {tr(lang, 'دفتر کل تراکنش ها', 'Ledger Preview')} (
-                  <span className="mono-ltr">{formatNumber(transactions.length)}</span>)
+                  <span className="num-fa">{formatNumber(transactions.length)}</span>)
                 </button>
               </div>
 
@@ -902,8 +902,8 @@ export function MainWorkspaceCard() {
                               >
                                 {ORDER_STATUS_LABELS[o.status][lang]}
                               </span>
-                              <div className="mono-ltr font-bold text-[#1E293B] dark:text-white mt-0.5 tabular-nums">
-                                {formatPriceFull(o.price, currency, lang)}
+                              <div className="font-bold text-[#1E293B] dark:text-white mt-0.5">
+                                <PriceDisplay amount={o.price} currency={currency} lang={lang} />
                               </div>
                             </div>
                           </div>
@@ -943,22 +943,28 @@ export function MainWorkspaceCard() {
                           <div className="text-[11px] text-[#475569] dark:text-[#CBD5E1] mt-0.5">
                             <span className="mono-ltr">{tx.reference_id}</span> |{' '}
                             {tr(lang, 'آزاد:', 'Avail:')}{' '}
-                            <span className="mono-ltr">
-                              {formatToman(tx.balance_after_available)}
+                            <span className="num-fa">
+                              {lang === 'fa' ? toPersianDigits(formatToman(tx.balance_after_available)) : formatToman(tx.balance_after_available)}
                             </span>{' '}
                             | {tr(lang, 'بلوکه:', 'Locked:')}{' '}
-                            <span className="mono-ltr">{formatToman(tx.balance_after_locked)}</span>
+                            <span className="num-fa">
+                              {lang === 'fa' ? toPersianDigits(formatToman(tx.balance_after_locked)) : formatToman(tx.balance_after_locked)}
+                            </span>
                           </div>
                         </div>
                         <div
-                          className={`mono-ltr font-bold flex-shrink-0 tabular-nums ${
+                          className={`font-bold flex-shrink-0 ${
                             credit
                               ? 'text-[#047857] dark:text-[#4ADE80]'
                               : 'text-[#1E293B] dark:text-white'
                           }`}
                         >
-                          {formatTomanSigned(tx.amount, credit ? '+' : '-')}{' '}
-                          {tr(lang, 'ت', 'IRT')}
+                          <PriceDisplay
+                            amount={tx.amount}
+                            currency={currency}
+                            lang={lang}
+                            sign={credit ? '+' : '-'}
+                          />
                         </div>
                       </div>
                     );
@@ -1210,19 +1216,19 @@ export function MainWorkspaceCard() {
                                   style={{ width: `${Math.min(100, Math.max(0, offer.delivery_rate))}%` }}
                                 />
                               </div>
-                              <span className="mono-ltr font-semibold text-[#1366C9] dark:text-[#60A5FA] tabular-nums">
+                              <span className="num-fa font-semibold text-[#1366C9] dark:text-[#60A5FA] tabular-nums">
                                 {formatNumber(offer.delivery_rate)}%
                               </span>
                             </div>
                           </td>
                           <td data-label={tr(lang, 'موجودی', 'Stock')} className="px-3 py-2.5">
-                            <span className="mono-ltr text-[#047857] dark:text-[#4ADE80] font-semibold tabular-nums">
+                            <span className="num-fa text-[#047857] dark:text-[#4ADE80] font-semibold tabular-nums">
                               {formatNumber(offer.stock)} {tr(lang, 'عدد', 'pcs')}
                             </span>
                           </td>
                           <td data-label={tr(lang, 'قیمت', 'Price')} className="px-3 py-2.5">
-                            <span className="mono-ltr font-bold text-[#1E293B] dark:text-white tabular-nums">
-                              {formatPriceFull(offer.price, currency, lang)}
+                            <span className="font-bold text-[#1E293B] dark:text-white">
+                              <PriceDisplay amount={offer.price} currency={currency} lang={lang} />
                             </span>
                           </td>
                           <td className="action-cell px-3 py-2.5 text-end">
@@ -1266,7 +1272,7 @@ export function MainWorkspaceCard() {
                   >
                     {tr(lang, 'صفحه قبل', 'Previous')}
                   </button>
-                  <span className="mono-ltr text-xs font-semibold text-[#475569] dark:text-[#CBD5E1]">
+                  <span className="num-fa text-xs font-semibold text-[#475569] dark:text-[#CBD5E1]">
                     {formatNumber(safePricePage)} / {formatNumber(totalPricePages)}
                   </span>
                   <button

@@ -18,11 +18,11 @@ import { SERVICE_CATEGORY_LABELS, tr } from '../i18n/translations';
 import type { CountryCode, ServiceCategory, ServiceCode } from '../types/simfast';
 import {
   formatNumber,
-  formatPriceCompact,
   formatPriceFull,
   normalizePersian,
 } from '../utils/format';
 import { CircularFlag } from './CircularFlag';
+import { PriceDisplay } from './PriceDisplay';
 import { ServiceIcon } from './ServiceIcon';
 
 type CategoryFilter = 'all' | ServiceCategory;
@@ -391,8 +391,8 @@ export function OrderSidebar({ inBottomSheet = false }: OrderSidebarProps) {
                           <span className="text-[11px] text-[#64748B] dark:text-[#94A3B8]">
                             {tr(lang, 'از', 'from')}
                           </span>
-                          <span className="mono-ltr text-xs font-bold text-[#1E293B] dark:text-white bg-[#F1F5F9] dark:bg-[#192433] px-2 py-0.5 rounded-full tabular-nums">
-                            {formatPriceCompact(svc.minPrice, currency, lang)}
+                          <span className="text-xs font-bold text-[#1E293B] dark:text-white bg-[#F1F5F9] dark:bg-[#192433] px-2.5 py-0.5 rounded-full">
+                            <PriceDisplay amount={svc.minPrice} currency={currency} lang={lang} />
                           </span>
                         </div>
                         <div className="text-[11px] font-medium text-[#15803D] dark:text-[#4ADE80] mt-0.5 tabular-nums">
@@ -563,8 +563,8 @@ export function OrderSidebar({ inBottomSheet = false }: OrderSidebarProps) {
                           <span className="text-[11px] text-[#64748B] dark:text-[#94A3B8]">
                             {tr(lang, 'از', 'from')}
                           </span>
-                          <span className="mono-ltr text-xs font-bold text-[#1E293B] dark:text-white bg-[#F1F5F9] dark:bg-[#192433] px-2 py-0.5 rounded-full tabular-nums">
-                            {formatPriceCompact(cty.minPrice, currency, lang)}
+                          <span className="text-xs font-bold text-[#1E293B] dark:text-white bg-[#F1F5F9] dark:bg-[#192433] px-2.5 py-0.5 rounded-full">
+                            <PriceDisplay amount={cty.minPrice} currency={currency} lang={lang} />
                           </span>
                         </div>
                         <div className="text-[11px] font-medium text-[#15803D] dark:text-[#4ADE80] mt-0.5 tabular-nums">
@@ -817,8 +817,8 @@ export function OrderSidebar({ inBottomSheet = false }: OrderSidebarProps) {
 
                         <div className="flex items-center gap-3 flex-shrink-0">
                           <div className="text-end">
-                            <div className="mono-ltr text-sm font-extrabold text-[#1E293B] dark:text-white tabular-nums">
-                              {formatPriceFull(offer.price, currency, lang)}
+                            <div className="text-sm font-extrabold text-[#1E293B] dark:text-white">
+                              <PriceDisplay amount={offer.price} currency={currency} lang={lang} />
                             </div>
                             <div className="text-[11px] font-medium text-[#15803D] dark:text-[#4ADE80] tabular-nums">
                               {formatNumber(offer.stock)} {tr(lang, 'شماره', 'pcs')}
@@ -935,9 +935,12 @@ export function OrderSidebar({ inBottomSheet = false }: OrderSidebarProps) {
                     }
                     className={`px-2.5 py-1.5 rounded-full border text-[11px] font-semibold tactile-btn ${borderStyle}`}
                   >
-                    <span className="mono-ltr tabular-nums">
-                      &lt;= {formatPriceCompact(cap.toman, currency, lang)}
-                    </span>
+                    <PriceDisplay
+                      amount={cap.toman}
+                      currency={currency}
+                      lang={lang}
+                      prefix={tr(lang, 'تا', '≤')}
+                    />
                   </button>
                 );
               })}
@@ -1008,8 +1011,13 @@ export function OrderSidebar({ inBottomSheet = false }: OrderSidebarProps) {
                     </div>
 
                     <div className="flex items-center gap-2 flex-shrink-0">
-                      <span className="mono-ltr text-xs font-bold text-[#1E293B] dark:text-white bg-[#F1F5F9] dark:bg-[#192433] px-2.5 py-1 rounded-full tabular-nums">
-                        {tr(lang, 'از', 'from')} {formatPriceCompact(svc.minPrice, currency, lang)}
+                      <span className="text-xs font-bold text-[#1E293B] dark:text-white bg-[#F1F5F9] dark:bg-[#192433] px-2.5 py-1 rounded-full">
+                        <PriceDisplay
+                          amount={svc.minPrice}
+                          currency={currency}
+                          lang={lang}
+                          prefix={tr(lang, 'از', 'from')}
+                        />
                       </span>
                       <button
                         type="button"
